@@ -28,7 +28,7 @@ swift build -c release --product EfbyRequestLabs
 
 ## Build DMG
 
-Script: [`Tools/build_dmg.sh`](../../Tools/build_dmg.sh)
+Script: [`Tools/build_dmg.sh`](../Tools/build_dmg.sh)
 
 ```bash
 # DMG sin firma (desarrollo / CI)
@@ -59,6 +59,34 @@ Para que el DMG se abra en cualquier Mac **sin** “App dañada / no se puede ve
 2. Notarización con Apple (`notarytool`)
 3. Stapling del ticket en la app y en el DMG
 
+### Renovación G2 del 12/12/2026
+
+**Local cerrado. GitHub Actions no actualizado ni verificado con G2.**
+
+| Dato | Valor |
+|------|-------|
+| Organización / Team | EFBY SERVICIOS INFORMATICOS LIMITADA / `FYU5QTGXLB` |
+| Tipo / emisor | Developer ID Application / Developer ID Certification Authority, `OU=G2` |
+| Serie | `0ADB41540D8D3D7833B5844632738D57` |
+| SHA1 de selección | `8C008E523E37C2E8A8F175FE61A7132BBC239451` |
+| Vencimiento | 11/01/2028, 20:49:38 UTC (17:49:38 en Chile) |
+
+El certificado se creó e instaló con la clave privada existente. Pasaron la cadena de confianza y una firma de ejecutable mínimo temporal con hardened runtime y timestamp seguro. Se conservaron los certificados anteriores de enero y febrero de 2027; no revocar ni eliminar certificados, claves o perfiles durante la transición. No se publicó ni distribuyó una nueva versión de Request Lab.
+
+[`Tools/build_dmg.sh`](../Tools/build_dmg.sh) prefiere G2 por SHA1 si está instalado, `DEVELOPER_ID_APP` está vacío y el Team es `FYU5QTGXLB`. Un override no vacío tiene prioridad; cuando G2 no está disponible se conserva el fallback anterior. Este ajuste está en la copia local y no acredita un cambio en el runner remoto.
+
+El workflow [`release.yml`](../.github/workflows/release.yml) de `efby/TMF_EFBY_REQUEST_LAB` importa `MACOS_CERTIFICATE_P12_BASE64`. La huella de su contenido actual no pudo determinarse a partir de los metadatos del secreto. El DMG publicado [v1.0.5](https://github.com/efby/TMF_EFBY_REQUEST_LAB/releases/tag/v1.0.5) usó históricamente el certificado de febrero (`57FA1180B78E72DD20C14B89FDA7AA42521F44AB`); eso no prueba el contenido actual del secreto.
+
+Pendiente para cerrar la firma de CI:
+
+1. Comprobar dentro del runner que la clave disponible corresponde al certificado G2, sin recuperar, exportar ni imprimir secretos. No exportar una clave/P12 para esta renovación; si el runner ya tiene la clave correspondiente, puede asociarse al certificado público.
+2. Incorporar el certificado **público** G2 y su cadena y seleccionar su SHA1. Confirmar identidad con clave privada y verificar una firma con timestamp dentro del runner; descargar o importar un `.cer` no basta.
+3. Solo si se solicita, realizar una ejecución controlada de CI sin release ni distribución. Cualquier envío nuevo a Apple para notarización requiere autorización específica.
+
+En este cierre no se modificaron secretos ni workflows, ni se ejecutaron builds de la app, CI, notarización, commit o push.
+
+Evidencia local del cierre: [expediente](/Users/raulrodriguez/.codex/.chatgpt-projects/g-p-6ad009082e208191bb6bffb5a1151a5f/audits/efby-developer-id-2026-12-12/evidencia.json) y [verificación de firma](/Users/raulrodriguez/.codex/.chatgpt-projects/g-p-6ad009082e208191bb6bffb5a1151a5f/audits/efby-developer-id-2026-12-12/verification-g2.json). Estos enlaces apuntan al equipo donde se realizó la revisión.
+
 ### Local
 
 ```bash
@@ -83,7 +111,7 @@ El workflow `.github/workflows/release.yml` firma y notariza automáticamente si
 | `APPLE_APP_SPECIFIC_PASSWORD` | Contraseña de app (appleid.apple.com → Seguridad) |
 | `APPLE_TEAM_ID` | Team ID (ej. `FYU5QTGXLB`) |
 
-Exportar el certificado a Base64 (en Mac local):
+Referencia de aprovisionamiento general: codificar un `.p12` previamente aprovisionado en Base64. Este procedimiento se conserva como referencia y **no se ejecutó ni aplica a la renovación G2 anterior**, que no autoriza exportar claves ni sustituir secretos. Primero debe verificarse si el runner ya dispone de la clave correspondiente al G2.
 
 ```bash
 base64 -i DeveloperID.p12 | pbcopy

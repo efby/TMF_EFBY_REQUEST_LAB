@@ -17,6 +17,13 @@ ICON_PNG="$RESOURCES_DIR/AppIcon.png"
 ICONSET_DIR="$DIST_DIR/AppIcon.iconset"
 ICON_ICNS="$RESOURCES_DIR/AppIcon.icns"
 TEAM_ID="${APPLE_TEAM_ID:-FYU5QTGXLB}"
+# Preferir G2 instalado sin reemplazar una identidad indicada explícitamente.
+preferred_identity="8C008E523E37C2E8A8F175FE61A7132BBC239451"
+if [[ -z "${DEVELOPER_ID_APP:-}" && "$TEAM_ID" == FYU5QTGXLB ]] &&
+   security find-identity -v -p codesigning 2>/dev/null |
+     grep -F -- " $preferred_identity " >/dev/null; then
+  DEVELOPER_ID_APP="$preferred_identity"
+fi
 DEVELOPER_ID_APP="${DEVELOPER_ID_APP:-Developer ID Application: EFBY SERVICIOS INFORMATICOS LIMITADA ($TEAM_ID)}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-efby-requestlabs-notary}"
 ENABLE_SIGNING=0

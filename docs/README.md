@@ -23,7 +23,7 @@
 
 | Documento | Contenido |
 |-----------|-----------|
-| [despliegue.md](despliegue.md) | Build, DMG, releases y firma |
+| [despliegue.md](despliegue.md) | Build, DMG, releases y firma; cierre local G2 del 12/12/2026 y pendiente de CI |
 | [rendimiento.md](rendimiento.md) | Autoguardado, sesiones y mediciones comparadas de la entrega 3 |
 
 ## Decisiones de arquitectura (ADR)
